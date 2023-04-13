@@ -1,22 +1,24 @@
 
-Introduction
+# Introduction
 This document provides an overview of the Dependency Injection (DI) system developed for the Godot game engine in C#. The DI system can be used standalone or with attributes, which allows you to easily manage and control the lifecycle of your game objects and services.
 
-Documentation Index
-[Prerequisites](https://chat.openai.com/chat/08f9c389-b138-438f-9f33-970354e7bbb4#prerequisites)
-[Attributes](https://chat.openai.com/chat/08f9c389-b138-438f-9f33-970354e7bbb4#attributes)
-[Singleton](https://chat.openai.com/chat/08f9c389-b138-438f-9f33-970354e7bbb4#singleton)
-[Transient](https://chat.openai.com/chat/08f9c389-b138-438f-9f33-970354e7bbb4#transient)
-[Inject](https://chat.openai.com/chat/08f9c389-b138-438f-9f33-970354e7bbb4#inject)
-[Scanning and Initialization Process](https://chat.openai.com/chat/08f9c389-b138-438f-9f33-970354e7bbb4#scanning-and-initialization-process)
-[Lazy Initialization](https://chat.openai.com/chat/08f9c389-b138-438f-9f33-970354e7bbb4#lazy-initialization)
-[Using IFactory for Lazy Singletons](https://chat.openai.com/chat/08f9c389-b138-438f-9f33-970354e7bbb4#using-ifactory-for-lazy-singletons)
-[Examples](https://chat.openai.com/chat/08f9c389-b138-438f-9f33-970354e7bbb4#examples)
-[Conclusion](https://chat.openai.com/chat/08f9c389-b138-438f-9f33-970354e7bbb4#conclusion)
-Prerequisites
 To use the Dependency Injection system, you need to have a basic understanding of the Godot game engine, C# programming, and dependency injection concepts.
 
-Attributes
+There are two ways to interact with the container:
+- Manually: adding and resolving (getting) services from the container.
+- With attributes: using attributes to mark your classes as services and letting to the the built-in scanner to manage (adding them to the container).
+
+# Lifetime
+
+There are two types of services based on its `Lifetime`.
+
+- `Singleton`: there is only one instance of each singleton in the container. Every time you request for a singleton, the container will return the same instance. The container will create (using default constructor or your own factory to build it) all the singleton in the build process, unless the singletons are marked as lazy. More info about this later.
+- `Transient`: every time you request for a transient service, the container will create a new instance.
+
+# Dependency injection
+
+Every time a service is requested, the container will find all properties or methods tagged with the `[Inject]` attribute and try to resolve and set them. Transients instances can have inside singletons, but a singleton can not have transients (reason [here](https://stackoverflow.com/questions/56289997/what-is-wrong-when-transient-injected-to-singleton))
+
 Singleton
 The [Singleton] attribute indicates that a class should be treated as a Singleton. This means that only one instance of the class will be created and shared across the entire application. By default, Singleton instances are eagerly initialized during the bootstrap process. However, you can modify this behavior using the Lazy field:
 
@@ -145,4 +147,4 @@ public class MyClass
     public IFactory<MyLazySingleton> _factory;
 }
 Conclusion
-The Dependency Injection system for Godot in C# provides an easy way to manage the lifecycle of your game objects and services. By using attributes like [Singleton], [Transient], and [Inject], you can specify the desired behavior for your classes and their dependencies. With the added support for Lazy Singletons and IFactory<T>, you can also optimize the initialization process for your services, ensuring that they are only instantiated when actually needed.
+The Dependency Injection system for Godot in C# provides a flexible way to manage the lifecycle of your game objects and services. By using attributes like [Singleton], [Transient], [Inject], and [Configuration], you can specify the desired behavior for your classes and their dependencies, as well as control how instances are created. The support for Lazy Singletons, IFactory<T>, and Configuration classes allows you to optimize the initialization process and manage the creation of your services more efficiently.
